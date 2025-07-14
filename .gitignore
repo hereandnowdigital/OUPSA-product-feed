@@ -1,0 +1,17 @@
+# IDE/project files
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build/cache
+node_modules/
+dist/
+*.log
+
+# WP-specific
+wp-content/uploads/
+.env
