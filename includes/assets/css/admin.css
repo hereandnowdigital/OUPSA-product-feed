@@ -1,0 +1,20 @@
+
+.autocomplete-dropdown {
+    border: 1px solid #ddd;
+    max-height: 200px;
+    overflow-y: auto;
+    background-color: #fff;
+    position: absolute;
+    width: calc(100% - 20px); /* Adjust width to fit nicely below input */
+    z-index: 1000;
+}
+
+.autocomplete-dropdown li {
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.autocomplete-dropdown li:hover {
+    background-color: #f0f0f0;
+}
+
