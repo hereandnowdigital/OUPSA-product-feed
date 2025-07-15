@@ -34,15 +34,15 @@
 
     $product_update_timestamp = get_post_meta( $post_id, 'product_xml_timestamp', true ) ?: '1970-01-01T00:00:00Z';
 
-
     if (!empty( $record_data['timestamp'] )) {
-      $xml_timestamp = strtotime($data['timestamp']);
+
+      $xml_timestamp = strtotime($record_data['timestamp']);
       $product_timestamp = strtotime( $product_update_timestamp );
 
-      if ( $product_update_timestamp && ($xml_timestamp <= $product_timestamp) )
+      if ( $product_timestamp && ($xml_timestamp <= $product_timestamp) )
         $continue_import =  false;
-    }
 
+    }
     return $continue_import;
 
   }
@@ -78,14 +78,15 @@
      * @return bool
      */
     function OUPSA_valid_import( bool $continue_import, array $record_data ): bool {
-
       if ($continue_import === false )
         return false;
 
+
       $product = [];
       $product['material_group_4'] = empty( $record_data[ 'qlikview_product'][ 'Material_group_4'] )  ? '' : $record_data[ 'qlikview_product'][ 'Material_group_4'];
+      $product['Long_Title'] = empty( $record_data[ 'qlikview_product'][ 'Long_Title'] )  ? '' : trim( $record_data[ 'qlikview_product'][ 'Long_Title'] );
 
-      If ( strtoupper( $product['material_group_4'] ) === 'NO' )
+      if ( strtoupper( $product['material_group_4'] ) === 'NO' || empty( $product['Long_Title'] ) )
             $continue_import = false;
 
       return $continue_import;
