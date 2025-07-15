@@ -26,8 +26,28 @@
     return OUPSA_valid_import( $continue_import, $record_data);
   }
 
+  add_filter( 'wp_all_import_is_post_to_update', 'OUPSA_WPAI_check_timestamp', 9, 4 );
+  function OUPSA_WPAI_check_timestamp( bool $continue_import, int $post_id, array $record_data, int $import_id  ) {
 
-  add_filter( 'wp_all_import_is_post_to_update', 'OUPSA_WPAI_is_post_to_trash', 20, 4 );
+    if ( !$post_id  || get_post_status( $post_id ) === 'trash') // if this product is in the trash, let WPAI handle the import processing
+      return $continue_import;
+
+    $product_update_timestamp = get_post_meta( $post_id, 'product_xml_timestamp', true ) ?: '1970-01-01T00:00:00Z';
+
+
+    if (!empty( $record_data['timestamp'] )) {
+      $xml_timestamp = strtotime($data['timestamp']);
+      $product_timestamp = strtotime( $product_update_timestamp );
+
+      if ( $product_update_timestamp && ($xml_timestamp <= $product_timestamp) )
+        $continue_import =  false;
+    }
+
+    return $continue_import;
+
+  }
+
+  add_filter( 'wp_all_import_is_post_to_update', 'OUPSA_WPAI_is_post_to_trash', 20, 8 );
   /**
    * @param bool  $continue_import
    * @param int $post_id
@@ -38,9 +58,11 @@
    *  Reference: //https://www.wpallimport.com/documentation/action-reference/#wp_all_import_is_post_to_create
    */
   function OUPSA_WPAI_is_post_to_trash( bool $continue_import, int $post_id, array $record_data, int $import_id ): bool {
-      $is_import = OUPSA_valid_import($continue_import, $record_data) ;
 
-      if ( !$is_import ) {
+      if ( !$continue_import ) //No need to check further
+        return false;
+
+      if ( !OUPSA_valid_import( $continue_import, $record_data) ) {
           wp_trash_post( $post_id );
           $continue_import =  false;
       }
@@ -48,12 +70,7 @@
       return $continue_import;
   }
 
-    /**
-   * @param bool   $continue_import
-   * @param array  $record_data
-   *
-   * @return bool
-   */
+
     /**
      * @param bool  $continue_import
      * @param array $record_data
@@ -62,17 +79,14 @@
      */
     function OUPSA_valid_import( bool $continue_import, array $record_data ): bool {
 
-        if ($continue_import === false )
-            return false;
+      if ($continue_import === false )
+        return false;
 
-        $product = [];
-        $product['material_group_4'] = empty( $record_data[ 'qlikview_product'][ 'Material_group_4'] ) ? '' : $record_data[ 'qlikview_product'][ 'Material_group_4'] ;
+      $product = [];
+      $product['material_group_4'] = empty( $record_data[ 'qlikview_product'][ 'Material_group_4'] )  ? '' : $record_data[ 'qlikview_product'][ 'Material_group_4'];
 
-        If ( strtoupper( $product['material_group_4'] ) == 'NO' )
+      If ( strtoupper( $product['material_group_4'] ) === 'NO' )
             $continue_import = false;
-
-      //$import = OUPSA_IS_EBOOK( $product['MPG'] ) || !empty( OUPSA_tier1_cat( $product['division'], $product['DChain_spec_status'] ) ) || OUPSA_has_resource_cat( $product['material_group_2'] ) ;
-
 
       return $continue_import;
 
@@ -152,16 +166,12 @@
   if ( !function_exists('OUPSA_XML_cats') ) :
     function OUPSA_XML_cats( $division = '', $DChain_spec_status = '', $material_group_1 = '',  $material_group_2 = '', $material_group_3 = '', $language = '', $product_hierarchy_code = '',  $material_group_4 = '') {
       // Usage: [ OUPSA_XML_cats( {qlikview_product[1]/product[1]/Division[1]}, {qlikview_product[1]/product[1]/DChain-spec_status[1]}, {qlikview_product[1]/product[1]/Material_group_1[1]}, {qlikview_product[1]/product[1]/Material_group_2[1]}, {qlikview_product[1]/product[1]/Material_group_3[1]}, {qlikview_product[1]/product[1]/Languages[1]}, {qlikview_product[1]/product[1]/Product_hierarchy[1]} ), {qlikview_product[1]/product[1]/Material_group_4[1]}   ]
-      //  Products with Material_group_4 value of  'Featured', gets mapped to the "hp_featured" category.
+      // Products with Material_group_4 value of  'Featured', gets mapped to the "hp_featured" category.
       // A product can belong to ("Schools", "Higher Education", "TVET" or "Dictionaries and Thesauruses") AND "Resources and Home Learning"
 
       $product_data =  get_defined_vars();
       $cats_arr = [];
       $tier1_cat = OUPSA_tier1_cat( $division,  $DChain_spec_status);
-
-
-      if ( empty ( $tier1_cat ) && !OUPSA_has_resource_cat($material_group_2) )
-        return '';
 
       switch ($tier1_cat):
 
@@ -254,6 +264,9 @@
           $all_categories_string .= $categories_hierarchy_string;
         endif;
       endforeach;
+
+      if ( empty($all_categories_string) )
+        $all_categories_string = "Other";
 
       if ( !empty ( $material_group_4 ) && strtolower( trim( $material_group_4 ) ) == 'featured')
           $all_categories_string .=  OUPSA_CATS_GROUPS_DIVIDER . 'Featured';
@@ -443,25 +456,6 @@
 
     }
 
-   add_filter('wp_all_import_is_post_to_update', 'OUPSA_WPAI_check_timestamp', 9, 3);
-    function OUPSA_WPAI_check_timestamp( $continue, $post_id = null, $data = null ) {
-
-        if ( !$post_id  || get_post_status( $post_id ) === 'trash') // if this product is in the trash, let WPAI handle the import processing
-            return $continue;
-
-        $product_update_timestamp = get_post_meta( $post_id, 'product_xml_timestamp', true ) ?: '1970-01-01T00:00:00Z';
-
-        if (!empty( $data['timestamp'] )) {
-            $xml_timestamp = strtotime($data['timestamp']);
-            $product_timestamp = strtotime( $product_update_timestamp );
-            if ( $product_update_timestamp && ($xml_timestamp <= $product_timestamp) )
-                $continue =  false;
-        }
-
-        return $continue;
-
-    }
-
     add_action('pmxi_saved_post', 'OUPSA_update_last_import_timestamp', 10, 3);
     function OUPSA_update_last_import_timestamp(  $post_id = null, $data = null, $is_update = null ) {
         $data = json_decode(json_encode((array) $data), 1);
@@ -496,7 +490,7 @@
 
     add_filter( 'manage_edit-product_columns', 'OUPSA_add_product_feed_column' );
     function OUPSA_add_product_feed_column( $columns ) {
-        $columns['oup_product_feed_last_update'] = __( 'Feed Update Date', 'OUPSA-product-feed' );
+        $columns['oup_product_feed_last_update'] = __( 'XML Timestamp', 'OUPSA-product-feed' );
         return $columns;
     }
 
