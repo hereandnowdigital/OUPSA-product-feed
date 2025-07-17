@@ -41,6 +41,9 @@
 
       if ( $product_timestamp && ($xml_timestamp <= $product_timestamp) )
         $continue_import =  false;
+//
+//      if ( $product_timestamp && ($xml_timestamp <= $product_timestamp) )
+//        \OUPSAFEED\Logger::info( 'XML timestamp: ' . $record_data['timestamp'] . 'Product timestamp: ' . $product_update_timestamp,  'Skipped - timestamp' );
 
     }
     return $continue_import;
@@ -88,6 +91,12 @@
 
       if ( strtoupper( $product['material_group_4'] ) === 'NO' || empty( $product['Long_Title'] ) )
             $continue_import = false;
+
+//      if ( strtoupper( $product['material_group_4'] ) === 'NO' )
+//        \OUPSAFEED\Logger::info( $record_data[ 'qlikview_product'][ 'ISBN'] ,  'Skipped - MG_4 = NO' );
+
+//      if ( strtoupper( $product['material_group_4'] ) === 'NO' )
+//        \OUPSAFEED\Logger::info( $record_data[ 'qlikview_product'][ 'Long_Title'] ,  'Skipped - Long_Title empty' );
 
       return $continue_import;
 

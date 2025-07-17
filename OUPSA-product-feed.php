@@ -2,7 +2,7 @@
   /**
    * Plugin Name: OUPSA Product Feed
    * Description: Custom functions and constants for use with OUPSA Product feed import
-   * Version: 0.0.9
+   * Version: 0.0.10
    * Requires at least: 6.0
    * Requires PHP: 8.1
    * Author: Private Label
@@ -14,7 +14,10 @@
    *
    **/
 
-    /* == Changelog ==
+  /* == Changelog ==
+  *
+  * = 0.0.10 - 20250715
+  * * - Import check: Don't import (create or update) product if qlickview/long_title is empty
   *
   * = 0.0.9 - 20250602
   * * - New MG_4 mapping:
