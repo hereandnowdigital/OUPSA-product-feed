@@ -16,6 +16,10 @@
 
   /* == Changelog ==
   *
+  * = 0.0.11 - 20251030
+  * * - Bug fix: Add function OUPSA_sanitise() to sanitise description field
+  * * - To use update WPAI import template to all [OUPSA_sanitise(<description_field>)] on the description field
+  *
   * = 0.0.10 - 20250715
   * * - Import check: Don't import (create or update) product if qlickview/long_title is empty
   *
