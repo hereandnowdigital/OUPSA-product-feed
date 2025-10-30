@@ -2,7 +2,7 @@
   /**
    * Plugin Name: OUPSA Product Feed
    * Description: Custom functions and constants for use with OUPSA Product feed import
-   * Version: 0.0.10
+   * Version: 0.0.11
    * Requires at least: 6.0
    * Requires PHP: 8.1
    * Author: Private Label
