@@ -318,6 +318,35 @@
 
   endif; //function_exists('OUPSA_XML_content')
 
+  if ( !function_exists('OUPSA_sanitise') ) :
+    function OUPSA_sanitise( $input ) : string {
+      if ( empty( $input ) || !is_string( $input ) )
+        return $input;
+
+      // Decode all entities (including the doubly-encoded ones like &amp;#...)
+      $output = html_entity_decode( $input );
+      // Decode the numeric entities that remained
+      $output = html_entity_decode( $output, ENT_QUOTES, 'UTF-8' );
+
+      // Fix the UTF-8 corruption (Mojibake/Double Encoding)
+      // NOTE: If the conversion doesn't work perfectly, try the more generic:
+      // $corrected_encoding = mb_convert_encoding($mangled_utf8, 'UTF-8', 'UTF-8, ISO-8859-1');
+      // But for the Sepedi characters, the ISO-8859-1 conversion is usually the fix.
+      $output = mb_convert_encoding($output, 'UTF-8', 'ISO-8859-1');
+
+      // Sanitize the output for WordPress (allows formatting tags like <i>, <br/>).
+      if ( function_exists('wp_kses_post') ) 
+        $output = wp_kses_post( $output );
+      else 
+        // Fallback if wp_kses_post is not available (should not happen in a WP plugin)
+        $output = strip_tags($output, '<i><b><strong><em><br>');
+    
+      //clean non breaking spaces  
+      $output = trim( $output, " \t\n\r\0\x0B\xC2\xA0" );
+
+      return $output;
+    }
+  endif; //function_exists('OUPSA_sanitise')
 
   if ( !function_exists('OUPSA_XML_features') ) :
     function OUPSA_XML_features( $input ) : string {
