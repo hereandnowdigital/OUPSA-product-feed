@@ -4,7 +4,8 @@
    * Description: Custom functions and constants for use with OUPSA Product feed import
    * Version: 0.0.11
    * Requires at least: 6.0
-   * Requires PHP: 8.1
+   * Tested up to:      6.8
+   * Requires PHP: 8.2
    * Author: Private Label
    * Contributors: Elizabeth Meyer <elizabeth@hereandnowdigital.co.za>
    * Text Domain: OUPSA-product-feed
