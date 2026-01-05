@@ -32,6 +32,12 @@
     if ( !$post_id  || get_post_status( $post_id ) === 'trash') // if this product is in the trash, let WPAI handle the import processing
       return $continue_import;
 
+    // Check if timestamp checking is enabled in plugin settings
+    $check_timestamp_enabled = get_option('OUPSA_productfeed_check_timestamp', false);
+    if ( ! $check_timestamp_enabled ) 
+      return $continue_import;
+    
+
     $product_update_timestamp = get_post_meta( $post_id, 'product_xml_timestamp', true ) ?: '1970-01-01T00:00:00Z';
 
     if (!empty( $record_data['timestamp'] )) {
@@ -330,18 +336,35 @@
 
       // Apply a small character map for remaining known garbles for most commons South African diaretics
       $char_map = [
-          'Å¡' => 'š',
-          'Å¡o' => 'šo',
-          'Å¡i' => 'ši',
-          'Å¡e' => 'še',
-          'Å¡a' => 'ša',
-          'Å¡h' => 'šh',
-          'Ãª' => 'ê',
-          'Ã¨' => 'è',
-          'Ã©' => 'é',
-          'Ã¢' => 'â',
-          'Ã¤' => 'ä',
-          'Ã¥' => 'å',
+        'Å¡' => 'š',
+        'Å¡o' => 'šo',
+        'Å¡i' => 'ši',
+        'Å¡e' => 'še',
+        'Å¡a' => 'ša',
+        'Å¡h' => 'šh',
+        'Ãª' => 'ê',
+        'Ã¨' => 'è',
+        'Ã©' => 'é',
+        'Ã¢' => 'â',
+        'Ã¤' => 'ä',
+        'Ã¥' => 'å',
+        'Ã¨' => 'è',
+        'Ã©' => 'é',
+        'Ã«' => 'ë',
+        'Ã¢' => 'â',
+        'Ã¤' => 'ä',
+        'Ã¯' => 'ï',
+        'Ã¶' => 'ö',
+        'Ã¼' => 'ü',
+        'Ã±' => 'ñ',
+        'ÃŸ' => 'ß',
+        'â€™' => '’',
+        'â€“' => '–',
+        'â€”' => '—',
+        'â€œ' => '“',
+        'â€' => '”',
+        'â€˜' => '‘',
+        'â€¦' => '…',
       ];
       $output = strtr( $output, $char_map );
 

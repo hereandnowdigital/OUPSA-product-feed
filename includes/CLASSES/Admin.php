@@ -88,21 +88,26 @@
                 'sanitize_callback' => 'sanitize_text_field',
                 'default' => '[]',
             ] );
+            register_setting( 'oxford_product_import_settings', 'OUPSA_productfeed_check_timestamp', [
+                'type' => 'boolean',
+                'sanitize_callback' => [$this, 'sanitize_checkbox'],
+                'default' => false,
+            ] );
             add_settings_section(
                 'oxford_product_import_main_section',
                 __('Oxford Product Import Settings', 'OUPSA-product-feed'),
                 null,
-                'oxford_product_import',
+                'oxford_product_import_settings',
                 [
                         'before_section' => 'Keep products linked to these category when running product imports:',
                         'section_class' => 'oxford_keep_import_cats'
                 ]
             );
             add_settings_field(
-                'oxford_productfeed_retain_cats',
-                __('Product Categories to Retain', 'OUPSA-product-feed'),
-                [$this, 'render_category_fields'],
-                'oxford_product_import',
+                'OUPSA_productfeed_check_timestamp',
+                __('Check XML timestamp', 'OUPSA-product-feed'),
+                [$this, 'render_check_timestamp_field'],
+                'oxford_product_import_settings',
                 'oxford_product_import_main_section'
             );
         }
@@ -123,32 +128,38 @@
                 90
             );
         }
-
         /**
-         * Render the input fields for product categories setting.
+         * Render the checkbox field for XML timestamp checking.
          *
          * @return void
          */
-        public function render_category_fields(): void {
-            $category_ids = get_option('oxford_productfeed_retain_cat', []);
-            if (!is_array($category_ids)) {
-                $category_ids = [];
-            }
+        public function render_check_timestamp_field(): void {
+            $check_timestamp = get_option('OUPSA_productfeed_check_timestamp', false);
             ?>
-            <div id="category-fields-container">
-                <?php foreach ($category_ids as $index => $term_id): ?>
-                    <div class="category-field">
-                        <input type="text" class="product-category-autocomplete" name="oxford_productfeed_retain_cat[<?php echo esc_attr($index); ?>]" value="<?php echo esc_attr($term_id); ?>" autocomplete="off">
-                    </div>
-                <?php endforeach; ?>
-                <div class="category-field">
-                    <input type="text" class="product-category-autocomplete" name="oxford_productfeed_retain_cat[]" autocomplete="off">
-                </div>
-            </div>
-            <button type="button" id="add-category-field" class="button">Add Another Category</button>
+            <fieldset>
+                <legend class="screen-reader-text">
+                    <span><?php esc_html_e('Check XML timestamp', 'OUPSA-product-feed'); ?></span>
+                </legend>
+                <label for="OUPSA_productfeed_check_timestamp">
+                    <input type="checkbox" id="OUPSA_productfeed_check_timestamp" name="OUPSA_productfeed_check_timestamp" value="1" <?php checked($check_timestamp, true); ?> />
+                    <?php esc_html_e('Enable XML timestamp checking', 'OUPSA-product-feed'); ?>
+                </label>
+                <p class="description">
+                    <?php esc_html_e('When enabled, the plugin will check XML feed timestamps and only process products if the XML feed timestamp is more recent than the product\'s last saved timestamp.', 'OUPSA-product-feed'); ?>
+                </p>
+            </fieldset>
             <?php
         }
 
+        /**
+         * Sanitize checkbox value before saving.
+         *
+         * @param mixed $input The input value to sanitize.
+         * @return bool Sanitized boolean value.
+         */
+        public function sanitize_checkbox($input): bool {
+            return filter_var($input, FILTER_VALIDATE_BOOLEAN);
+        }
 
         /**
          * Sanitize category values before saving.

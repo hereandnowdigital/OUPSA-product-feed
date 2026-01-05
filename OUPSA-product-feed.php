@@ -2,9 +2,9 @@
   /**
    * Plugin Name: OUPSA Product Feed
    * Description: Custom functions and constants for use with OUPSA Product feed import
-   * Version: 0.0.11
+   * Version: 0.0.12
    * Requires at least: 6.0
-   * Tested up to:      6.8
+   * Tested up to:      6.9
    * Requires PHP: 8.2
    * Author: Private Label
    * Contributors: Elizabeth Meyer <elizabeth@hereandnowdigital.co.za>
@@ -16,6 +16,9 @@
    **/
 
   /* == Changelog ==
+  *
+  * = 0.0.12 - 20260105
+  * * - Feature: Add setting for "Enable XML timestamp checking"
   *
   * = 0.0.11 - 20251030
   * * - Bug fix: Add function OUPSA_sanitise() to sanitise description field
