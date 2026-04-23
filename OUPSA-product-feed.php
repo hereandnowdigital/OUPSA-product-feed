@@ -2,7 +2,7 @@
   /**
    * Plugin Name: OUPSA Product Feed
    * Description: Custom functions and constants for use with OUPSA Product feed import
-   * Version: 0.0.12
+   * Version: 0.0.13
    * Requires at least: 6.0
    * Tested up to:      6.9
    * Requires PHP: 8.2
@@ -17,6 +17,15 @@
 
   /* == Changelog ==
   *
+  *  * = 0.0.14 - 20260422
+  * * - Update: Updated MG_3 mapping for Higher Education:
+  * * - - Add 'PSY' => 'Social Sciences',
+  *
+  * = 0.0.13 - 20260210
+  * * - Update: New MG_4 mapping:
+  * * - - CAT is treated the same as YES
+  * * - - NCF is treated the same as FEATURED
+  *  
   * = 0.0.12 - 20260105
   * * - Feature: Add setting for "Enable XML timestamp checking"
   *

@@ -395,7 +395,7 @@
     'HUM' => 'Humanities',
     'MED' => 'Health Sciences',
     'NUR' => 'Health Sciences',
-    'PSY' => 'Health Sciences',
+    'PSY' => 'Social Sciences',
     'ESM' => 'Teacher Education',
     ]);
 
@@ -406,7 +406,7 @@
       'ARC' => 'Arts & Culture',
       'ATL' => 'Atlas',
       'BAS' => 'Batchelor of Science',
-      'BUM' => 'Business & Management',
+      'BUM' => 'Business Management',
       'BUS' => 'Business Studies',
       'COM' => 'Communication',
       'COS' => 'Consumer Studies',

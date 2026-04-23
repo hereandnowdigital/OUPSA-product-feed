@@ -182,7 +182,7 @@
   if ( !function_exists('OUPSA_XML_cats') ) :
     function OUPSA_XML_cats( $division = '', $DChain_spec_status = '', $material_group_1 = '',  $material_group_2 = '', $material_group_3 = '', $language = '', $product_hierarchy_code = '',  $material_group_4 = '') {
       // Usage: [ OUPSA_XML_cats( {qlikview_product[1]/product[1]/Division[1]}, {qlikview_product[1]/product[1]/DChain-spec_status[1]}, {qlikview_product[1]/product[1]/Material_group_1[1]}, {qlikview_product[1]/product[1]/Material_group_2[1]}, {qlikview_product[1]/product[1]/Material_group_3[1]}, {qlikview_product[1]/product[1]/Languages[1]}, {qlikview_product[1]/product[1]/Product_hierarchy[1]} ), {qlikview_product[1]/product[1]/Material_group_4[1]}   ]
-      // Products with Material_group_4 value of  'Featured', gets mapped to the "hp_featured" category.
+      // Products with Material_group_4 value of  'Featured' or 'NCF', gets mapped to the "hp_featured" category.
       // A product can belong to ("Schools", "Higher Education", "TVET" or "Dictionaries and Thesauruses") AND "Resources and Home Learning"
 
       $product_data =  get_defined_vars();
@@ -284,7 +284,9 @@
       if ( empty($all_categories_string) )
         $all_categories_string = "Other";
 
-      if ( !empty ( $material_group_4 ) && strtolower( trim( $material_group_4 ) ) == 'featured')
+      if ( !empty ( $material_group_4 ) 
+            && (strtolower( trim( $material_group_4 ) ) == 'featured') 
+            || (strtolower( trim( $material_group_4 ) ) == 'ncf') )
           $all_categories_string .=  OUPSA_CATS_GROUPS_DIVIDER . 'Featured';
 
       return $all_categories_string;
